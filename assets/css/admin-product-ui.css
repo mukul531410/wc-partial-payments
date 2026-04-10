@@ -1,0 +1,76 @@
+.kcgpartial-toggle-wrap { display:inline-block; margin-right:10px; vertical-align:middle; }
+.kcgpartial-toggle-switch {
+    display:inline-block;
+    width:46px;
+    height:26px;
+    border-radius:15px;
+    background:#e6e6e6;
+    border:0;
+    position:relative;
+    vertical-align:middle;
+    cursor:pointer;
+    transition: background .18s ease;
+    margin-right:8px;
+}
+.kcgpartial-toggle-switch .kcgpartial-toggle-knob{
+    width:20px;
+    height:20px;
+    background:#fff;
+    border-radius:50%;
+    position:absolute;
+    top:3px;
+    left:3px;
+    transition: left .18s ease, background .18s ease;
+    box-shadow:0 1px 2px rgba(0,0,0,0.12);
+}
+.kcgpartial-toggle-switch.on{ background:#2ea2cc; }
+.kcgpartial-toggle-switch.on .kcgpartial-toggle-knob{ left:23px; background:#fff; }
+
+#kcgpartial_deposit_panel .form-field { transition: all .18s ease; }
+
+.kcgpartial-field-error input,
+.kcgpartial-field-error select,
+.kcgpartial-field-error textarea {
+    border-color:#e74c3c !important;
+    box-shadow:0 0 0 1px rgba(231,76,60,0.06) !important;
+}
+.kcgpartial-error {
+    color:#e74c3c;
+    margin-top:6px;
+    font-size:12px;
+}
+
+#kcgpartial_deposit_panel .form-field label { font-weight:600; }
+#kcgpartial_deposit_panel .form-field { margin-bottom:14px !important; }
+
+#kcgpartial_deposit_panel .form-field label .kcgpartial-toggle-wrap { margin-right:8px; vertical-align:middle; }
+
+
+/* Admin order edit page */
+#kcgpartial_partial_order_data .postbox-header {
+    border-color: #e1e1e1;
+}
+#kcgpartial_partial_order_data .inside {
+    padding: 0;
+    margin: 0;
+}
+.kcg-payment-schedule-admin-panel .payment_schedule {
+    width: 100%;
+    border-spacing: 0;
+}
+.kcg-payment-schedule-admin-panel .payment_schedule th {
+    text-align: left;
+    padding: 5px 10px;
+    border-width: 1px 1px 1px 1px;
+    border-style: solid;
+    border-color: #e1e1e1;
+}
+.kcg-payment-schedule-admin-panel .payment_schedule tbody td {
+    padding: 5px 10px;
+    border-width: 0 1px 1px 1px;
+    border-style: solid;
+    border-color: #e1e1e1;
+}
+.kcg-payment-schedule-admin-panel .payment_schedule tbody tr:nth-child(odd) td {
+    background-color: #f1f1f1;
+}
