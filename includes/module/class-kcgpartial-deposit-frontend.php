@@ -1511,7 +1511,7 @@ class KCGPartial_Deposit_Frontend {
 						
 
 						$installment_no = $index + 1;
-                        $amount = $child->get_formatted_order_total();
+						$amount = wc_price( $child->get_total() );
 						$status = wc_get_order_status_name( $child->get_status() );
 						$order_number = $child->get_order_number();
 						
