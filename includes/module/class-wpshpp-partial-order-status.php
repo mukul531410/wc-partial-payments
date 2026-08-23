@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-class KCGPartial_Order_Statuses {
+class WPSHPP_Order_Statuses {
 
     public function register() {
         add_action( 'init', array( $this, 'register_status' ) );
@@ -10,7 +10,7 @@ class KCGPartial_Order_Statuses {
 
     public function register_status() {
         register_post_status( 'wc-partially-paid', array(
-            'label'                     => _x( 'Partially Paid', 'Order status', 'kcgpartial' ),
+            'label'                     => _x( 'Partially Paid', 'Order status', 'wc-partial-payments' ),
             'public'                    => true,
             'exclude_from_search'       => false,
             'show_in_admin_all_list'    => true,
@@ -18,13 +18,13 @@ class KCGPartial_Order_Statuses {
             'label_count'               => _n_noop(
                 'Partially Paid (%s)',
                 'Partially Paid (%s)',
-                'kcgpartial'
+                'wc-partial-payments'
             ),
         ) );
     }
 
     public function add_to_wc_statuses( $statuses ) {
-        $statuses['wc-partially-paid'] = _x( 'Partially Paid', 'Order status', 'kcgpartial' );
+        $statuses['wc-partially-paid'] = _x( 'Partially Paid', 'Order status', 'wc-partial-payments' );
         return $statuses;
     }
 }

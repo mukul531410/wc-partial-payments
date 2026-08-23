@@ -2,10 +2,10 @@
 /**
  * Fired during plugin core functions
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes
  */
 
 
@@ -15,9 +15,9 @@
  * This class defines all code necessary to run during the plugin's features.
  *
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes
- * @author     Kings Crest Global <info@kingscrestglobal.com>
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes
+ * @author     WP Services Hub <wpserviceshub.cse@gmail.com>
  */
 
 
@@ -29,12 +29,12 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 /**
- * KCG Partial Payment get partial orders by parent id
+ * WP Partial Payments get partial orders by parent id
  *
  * @since      1.0.0
  */
-if (!function_exists('kcgpartial_get_partial_orders_by_parent')) {
-	function kcgpartial_get_partial_orders_by_parent( $parent_id ) {
+if (!function_exists('wpshpp_partial_get_partial_orders_by_parent')) {
+	function wpshpp_partial_get_partial_orders_by_parent( $parent_id ) {
 		$partials = array();
 
 		// Query for child orders
@@ -61,12 +61,12 @@ if (!function_exists('kcgpartial_get_partial_orders_by_parent')) {
 
 
 /**
- * KCG Partial Payment get partial get last partial completed order
+ * WP Partial Payments get partial get last partial completed order
  *
  * @since      1.0.0
  */
-if (!function_exists('kcgpartial_get_last_completed_child_order')) {
-	function kcgpartial_get_last_completed_child_order( $parent_order_id ) {
+if (!function_exists('wpshpp_partial_get_last_completed_child_order')) {
+	function wpshpp_partial_get_last_completed_child_order( $parent_order_id ) {
 		$orders = wc_get_orders( [
 			'parent'   => $parent_order_id,
 			'status'   => array('completed', 'processing'),
@@ -83,12 +83,12 @@ if (!function_exists('kcgpartial_get_last_completed_child_order')) {
 
 
 /**
- * KCG Partial Payment get partial get last partial completed order
+ * WP Partial Payments get partial get last partial completed order
  *
  * @since      1.0.0
  */
-if (!function_exists('kcgpartial_get_total_completed_child_order')) {
-	function kcgpartial_get_total_completed_child_order( $parent_order_id ) {
+if (!function_exists('wpshpp_partial_get_total_completed_child_order')) {
+	function wpshpp_partial_get_total_completed_child_order( $parent_order_id ) {
 		$orders = wc_get_orders( [
 			'parent'   => $parent_order_id,
 			'status'   => array('completed', 'processing'),
@@ -105,10 +105,10 @@ if (!function_exists('kcgpartial_get_total_completed_child_order')) {
 
 
 /**
- * KCG Partial Payment function for number to ordinal
+ * WP Partial Payments function for number to ordinal
  */
-if (!function_exists('kcgpartial_number_to_ordinal')) {
-	function kcgpartial_number_to_ordinal($number)
+if (!function_exists('wpshpp_partial_number_to_ordinal')) {
+	function wpshpp_partial_number_to_ordinal($number)
 	{
 		$number = (int) $number;
 
@@ -186,7 +186,7 @@ if (!function_exists('kcgpartial_number_to_ordinal')) {
 
 
 		// For 100 and above, use number + suffix
-		return kcgpartial_number_to_cardinal_word($number) . 'th';
+		return wpshpp_partial_number_to_cardinal_word($number) . 'th';
 	}
 }
 
@@ -194,8 +194,8 @@ if (!function_exists('kcgpartial_number_to_ordinal')) {
 
 
 
-if (!function_exists('kcgpartial_number_to_cardinal_word')) {
-	function kcgpartial_number_to_cardinal_word($number)
+if (!function_exists('wpshpp_partial_number_to_cardinal_word')) {
+	function wpshpp_partial_number_to_cardinal_word($number)
 	{
 		$number = (int) $number;
 
@@ -273,11 +273,11 @@ if (!function_exists('kcgpartial_number_to_cardinal_word')) {
 
 
 /**
- * KCG Partial Payment calculate time from period
+ * WP Partial Payments calculate time from period
  *
  * @since      1.0.0
  */
-function kcgpartial_get_installment_date_from_period($start_date, $duration, $period = 'day', $format = 'Y-m-d') {
+function wpshpp_partial_get_installment_date_from_period($start_date, $duration, $period = 'day', $format = 'Y-m-d') {
 	// Convert start date to DateTime object
 	// Handle different date formats
 

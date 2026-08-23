@@ -2,10 +2,10 @@
 /**
  * Fired during plugin core functions
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/emails
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/emails
  */
 
 
@@ -16,9 +16,9 @@
  * This class defines all code necessary to run during the plugin's features.
  *
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/emails
- * @author     Kings Crest Global <info@kingscrestglobal.com>
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/emails
+ * @author     WP Services Hub <wpserviceshub.cse@gmail.com>
  */
 
 
@@ -37,7 +37,7 @@ class WC_admin_new_order_Email extends WC_Email {
         $this->description = 'This email is sent when an order complete.';
         
         // Template base path - ADD THIS LINE
-        $this->template_base = KCGPARTIAL_DIR . 'includes/emails/templates/';
+        $this->template_base = WPSHPP_DIR . 'includes/emails/templates/';
 
         // Template files
         $this->template_html  = 'new-order-email.php';

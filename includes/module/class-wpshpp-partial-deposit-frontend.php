@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-class KCGPartial_Deposit_Frontend {
+class WPSHPP_partial_deposit_frontend {
 
     public function __construct() {
         // When order is paid (optional) you may want to mark deposits; not implemented here.
@@ -12,7 +12,7 @@ class KCGPartial_Deposit_Frontend {
      * Priority:
      * 1) Variation override (if enabled)
      * 2) Product-level setting
-     * 3) Global setting (kcg_partial_global_settings)
+     * 3) Global setting (wpshpp_partial_global_settings)
      *
      * Returns array:
      *  [
@@ -29,13 +29,13 @@ class KCGPartial_Deposit_Frontend {
 
         // 1) Variation override (use distinct variation meta keys)
         if ($product->is_type('variation')) {
-            $v_enabled = get_post_meta($product_id, '_kcgpartial_enable_deposit_override', true);
+            $v_enabled = get_post_meta($product_id, '_wpshpp_partial_enable_deposit_override', true);
             if ($v_enabled === 'yes') {
                 return array(
                     'enabled' => true,
-                    'type'    => get_post_meta( $product_id, '_kcgpartial_deposit_override_type', true ),
-                    'value'   => get_post_meta( $product_id, '_kcgpartial_deposit_override_value', true ),
-                    'plan_id' => get_post_meta( $product_id, '_kcgpartial_payment_override_plan', true ),
+                    'type'    => get_post_meta( $product_id, '_wpshpp_partial_deposit_override_type', true ),
+                    'value'   => get_post_meta( $product_id, '_wpshpp_partial_deposit_override_value', true ),
+                    'plan_id' => get_post_meta( $product_id, '_wpshpp_partial_payment_override_plan', true ),
                     'source'  => 'variation',
                 );
             }
@@ -43,40 +43,40 @@ class KCGPartial_Deposit_Frontend {
 
         // 2) Parent product-level (if variation has no override)
         if ($parent_id > 0) {
-            $p_enabled = get_post_meta($parent_id, '_kcgpartial_enable_deposit', true);
+            $p_enabled = get_post_meta($parent_id, '_wpshpp_partial_enable_deposit', true);
             if ($p_enabled === 'yes') {
                 return array(
                     'enabled' => true,
-                    'type'    => get_post_meta( $parent_id, '_kcgpartial_deposit_type', true ),
-                    'value'   => get_post_meta( $parent_id, '_kcgpartial_deposit_value', true ),
-                    'plan_id' => get_post_meta( $parent_id, '_kcgpartial_payment_plan', true ),
+                    'type'    => get_post_meta( $parent_id, '_wpshpp_partial_deposit_type', true ),
+                    'value'   => get_post_meta( $parent_id, '_wpshpp_partial_deposit_value', true ),
+                    'plan_id' => get_post_meta( $parent_id, '_wpshpp_partial_payment_plan', true ),
                     'source'  => 'parent',
                 );
             }
         }
 
         // 3) Simple product-level (if not variation case above)
-        $p_enabled = get_post_meta( $product_id, '_kcgpartial_enable_deposit', true );
+        $p_enabled = get_post_meta( $product_id, '_wpshpp_partial_enable_deposit', true );
         if ( $p_enabled === 'yes' ) {
             return array(
                 'enabled' => true,
-                'type'    => get_post_meta( $product_id, '_kcgpartial_deposit_type', true ),
-                'value'   => get_post_meta( $product_id, '_kcgpartial_deposit_value', true ),
-                'plan_id' => get_post_meta( $product_id, '_kcgpartial_payment_plan', true ),
+                'type'    => get_post_meta( $product_id, '_wpshpp_partial_deposit_type', true ),
+                'value'   => get_post_meta( $product_id, '_wpshpp_partial_deposit_value', true ),
+                'plan_id' => get_post_meta( $product_id, '_wpshpp_partial_payment_plan', true ),
                 'source'  => 'product',
             );
         }
 
         // 4) Global fallback
-        $global = get_option('kcg_partial_global_settings', array());
+        $global = get_option('wpshpp_partial_global_settings', array());
         if (!empty($global) && is_string($global)) {
             $global = json_decode($global, true);
         }
-        if (!empty($global) && is_array($global) && isset($global['kcg-partial-deposit-global-status']) && $global['kcg-partial-deposit-global-status'] == '1') {
+        if (!empty($global) && is_array($global) && isset($global['wpshpp-partial-deposit-global-status']) && $global['wpshpp-partial-deposit-global-status'] == '1') {
             return array(
                 'enabled' => true,
-                'type'    => ( isset( $global['kcg-partial-deposit-global-type'] ) ? $global['kcg-partial-deposit-global-type'] : '' ),
-                'value'   => ( isset( $global['kcg-partial-deposit-global-value'] ) ? $global['kcg-partial-deposit-global-value'] : '' ),
+                'type'    => ( isset( $global['wpshpp-partial-deposit-global-type'] ) ? $global['wpshpp-partial-deposit-global-type'] : '' ),
+                'value'   => ( isset( $global['wpshpp-partial-deposit-global-value'] ) ? $global['wpshpp-partial-deposit-global-value'] : '' ),
                 'plan_id' => '',
                 'source'  => 'global',
             );
@@ -115,7 +115,7 @@ class KCGPartial_Deposit_Frontend {
             if ( empty( $plan_id ) ) {
                 return 0;
             }
-            $plans = get_option( 'kcgpartial_get_plan_lists', array() );
+            $plans = get_option( 'wpshpp_partial_get_plan_lists', array() );
             if ( is_string( $plans ) ) $plans = json_decode( $plans, true );
             if ( empty( $plans ) || ! isset( $plans[ $plan_id ] ) ) return 0;
             $plan = $plans[ $plan_id ];
@@ -140,7 +140,7 @@ class KCGPartial_Deposit_Frontend {
      * Core cart modification — called by hook woocommerce_before_calculate_totals (registered in init).
      * We change product price to deposit amount per unit where applicable.
      */
-    public function apply_deposit_to_cart_items( $cart ) {
+    public function wpshpp_apply_deposit_to_cart_items( $cart ) {
         if ( is_admin() && ! defined( 'DOING_AJAX' ) ) return;
         if ( did_action( 'woocommerce_before_calculate_totals' ) > 1 ) {
             // avoid running multiple times in same request
@@ -169,19 +169,19 @@ class KCGPartial_Deposit_Frontend {
 
             if ( empty( $settings ) || empty( $settings['enabled'] ) ) {
                 // if previously modified, restore original
-                if ( isset( $cart_item['kcg_original_price'] ) ) {
-                    $product->set_price( floatval( $cart_item['kcg_original_price'] ) );
+                if ( isset( $cart_item['wpshpp_original_price'] ) ) {
+                    $product->set_price( floatval( $cart_item['wpshpp_original_price'] ) );
                 }
                 continue;
             }
 
             // Get original unit price (store it once on the cart item)
-            if ( isset( $cart_item['kcg_original_price'] ) ) {
-                $original_unit_price = floatval( $cart_item['kcg_original_price'] );
+            if ( isset( $cart_item['wpshpp_original_price'] ) ) {
+                $original_unit_price = floatval( $cart_item['wpshpp_original_price'] );
             } else {
                 // Use product->get_price() as base
                 $original_unit_price = floatval( $product->get_price() );
-                $cart->cart_contents[ $cart_item_key ]['kcg_original_price'] = $original_unit_price;
+                $cart->cart_contents[ $cart_item_key ]['wpshpp_original_price'] = $original_unit_price;
             }
 
             // Calculate deposit per unit
@@ -199,21 +199,21 @@ class KCGPartial_Deposit_Frontend {
             // var_dump($deposit_per_unit);
 
             // Save helpful metadata onto cart item for order creation
-            $cart->cart_contents[ $cart_item_key ]['kcg_is_deposit'] = 'yes';
-            $cart->cart_contents[ $cart_item_key ]['kcg_deposit_settings'] = $settings;
-            $cart->cart_contents[ $cart_item_key ]['kcg_deposit_original_price'] = $original_unit_price;
-            $cart->cart_contents[ $cart_item_key ]['kcg_deposit_per_unit'] = $deposit_per_unit;
-            $cart->cart_contents[ $cart_item_key ]['kcg_deposit_remaining_per_unit'] = round( $original_unit_price - $deposit_per_unit, wc_get_price_decimals() );
+            $cart->cart_contents[ $cart_item_key ]['wpshpp_is_deposit'] = 'yes';
+            $cart->cart_contents[ $cart_item_key ]['wpshpp_deposit_settings'] = $settings;
+            $cart->cart_contents[ $cart_item_key ]['wpshpp_deposit_original_price'] = $original_unit_price;
+            $cart->cart_contents[ $cart_item_key ]['wpshpp_deposit_per_unit'] = $deposit_per_unit;
+            $cart->cart_contents[ $cart_item_key ]['wpshpp_deposit_remaining_per_unit'] = round( $original_unit_price - $deposit_per_unit, wc_get_price_decimals() );
         }
     }
     
     /**
      * Show original price in cart item row (cart & checkout item row).
      */
-    public function filter_cart_item_price( $price_html, $cart_item, $cart_item_key ) {
+    public function wpshpp_filter_cart_item_price( $price_html, $cart_item, $cart_item_key ) {
 
-        if ( isset( $cart_item['kcg_is_deposit'] ) && $cart_item['kcg_is_deposit'] === 'yes' ) {
-            $orig = isset( $cart_item['kcg_deposit_original_price'] ) ? floatval( $cart_item['kcg_deposit_original_price'] ) : ( isset( $cart_item['data'] ) ? floatval( $cart_item['data']->get_price() ) : 0 );
+        if ( isset( $cart_item['wpshpp_is_deposit'] ) && $cart_item['wpshpp_is_deposit'] === 'yes' ) {
+            $orig = isset( $cart_item['wpshpp_deposit_original_price'] ) ? floatval( $cart_item['wpshpp_deposit_original_price'] ) : ( isset( $cart_item['data'] ) ? floatval( $cart_item['data']->get_price() ) : 0 );
 
             return wc_price( $orig );
         }
@@ -224,10 +224,10 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Show original subtotal in cart row.
      */
-    public function filter_cart_item_subtotal( $subtotal, $cart_item, $cart_item_key ) {
+    public function wpshpp_filter_cart_item_subtotal( $subtotal, $cart_item, $cart_item_key ) {
 
-        if ( isset( $cart_item['kcg_is_deposit'] ) && $cart_item['kcg_is_deposit'] === 'yes' ) {
-            $orig_unit = isset( $cart_item['kcg_deposit_original_price'] ) ? floatval( $cart_item['kcg_deposit_original_price'] ) : ( isset( $cart_item['data'] ) ? floatval( $cart_item['data']->get_price() ) : 0 );
+        if ( isset( $cart_item['wpshpp_is_deposit'] ) && $cart_item['wpshpp_is_deposit'] === 'yes' ) {
+            $orig_unit = isset( $cart_item['wpshpp_deposit_original_price'] ) ? floatval( $cart_item['wpshpp_deposit_original_price'] ) : ( isset( $cart_item['data'] ) ? floatval( $cart_item['data']->get_price() ) : 0 );
 
             $qty = isset( $cart_item['quantity'] ) ? intval( $cart_item['quantity'] ) : 1;
             return wc_price( $orig_unit * $qty );
@@ -247,8 +247,8 @@ class KCGPartial_Deposit_Frontend {
 
         foreach ( $cart->get_cart() as $cart_item ) {
             if (
-                isset( $cart_item['kcg_is_deposit'] ) &&
-                $cart_item['kcg_is_deposit'] === 'yes'
+                isset( $cart_item['wpshpp_is_deposit'] ) &&
+                $cart_item['wpshpp_is_deposit'] === 'yes'
             ) {
                 return true;
             }
@@ -260,7 +260,7 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Cart totals modification — show Subtotal, Total, To Pay, Pending.
      */
-    public function cart_totals_rows() {
+    public function wpshpp_cart_totals_rows() {
         if ( ! $this->cart_has_deposit_items() ) {
             return;
         }
@@ -281,9 +281,9 @@ class KCGPartial_Deposit_Frontend {
 
             $cart_subtotal += $price;
 
-            if ( ! empty( $cart_item['kcg_is_deposit'] ) && $cart_item['kcg_is_deposit'] === 'yes' ) {
-                $deposit_unit   = isset( $cart_item['kcg_deposit_per_unit'] ) ? (float) $cart_item['kcg_deposit_per_unit'] : 0;
-                $remaining_unit = isset( $cart_item['kcg_deposit_remaining_per_unit'] ) ? (float) $cart_item['kcg_deposit_remaining_per_unit'] : 0;
+            if ( ! empty( $cart_item['wpshpp_is_deposit'] ) && $cart_item['wpshpp_is_deposit'] === 'yes' ) {
+                $deposit_unit   = isset( $cart_item['wpshpp_deposit_per_unit'] ) ? (float) $cart_item['wpshpp_deposit_per_unit'] : 0;
+                $remaining_unit = isset( $cart_item['wpshpp_deposit_remaining_per_unit'] ) ? (float) $cart_item['wpshpp_deposit_remaining_per_unit'] : 0;
 
                 $to_pay_amount += $deposit_unit * $qty;
                 $pending       += $remaining_unit * $qty;
@@ -315,23 +315,23 @@ class KCGPartial_Deposit_Frontend {
         $decimals     = wc_get_price_decimals();
         $to_pay_now   = round( $to_pay_now, $decimals );
         $pending_total = round( $pending_total, $decimals );
-        $deposit_breakdown_html = $this->render_deposit_breakdown();
+        $deposit_breakdown_html = $this->wpshpp_render_deposit_breakdown();
 
         // STEP 5: Output
         ?>
-        <table cellpadding="0" cellspacing="0" class="shop_table shop_table_responsive kcgpartial-partial-details">
+        <table cellpadding="0" cellspacing="0" class="shop_table shop_table_responsive wpshpp-partial-details">
             <tbody>
-				<tr class="kcg-cart-to-pay">
+				<tr class="wpshpp-cart-to-pay">
 					<th>
 						<strong>To pay (Deposit)</strong>
-						<span class="kcg-deposit-tooltip"><span class="tooltip-icon">?</span><?php echo $deposit_breakdown_html; ?></span>
+						<span class="wpshpp-deposit-tooltip"><span class="tooltip-icon">?</span><?php echo $deposit_breakdown_html; ?></span>
 					</th>
 					<td><strong><?php echo wc_price( $to_pay_now ); ?></strong></td>
 				</tr>
 
 				<?php if ( $pending_total > 0 ) : ?>
-				<tr class="kcg-cart-pending">
-					<th><?php esc_html_e( 'Pending Total', 'kcgpartial' ); ?></th>
+				<tr class="wpshpp-cart-pending">
+					<th><?php esc_html_e( 'Pending Total', 'wc-partial-payments' ); ?></th>
 					<td><?php echo wc_price( $pending_total ); ?></td>
 				</tr>
 				<?php endif; ?>
@@ -344,14 +344,14 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Checkout totals modification — show Subtotal, Total, To Pay, Pending.
      */
-    public function checkout_totals_rows() {
-        $this->cart_totals_rows();
+    public function wpshpp_checkout_totals_rows() {
+        $this->wpshpp_cart_totals_rows();
     }
 
     /**
      * Deposit brekdown tooltip
      */
-    private function render_deposit_breakdown() {
+    private function wpshpp_render_deposit_breakdown() {
 
         $cart = WC()->cart;
         if ( ! $cart ) {
@@ -387,8 +387,8 @@ class KCGPartial_Deposit_Frontend {
         foreach ( $cart_items as $item ) {
 
             if (
-                empty( $item['kcg_is_deposit'] ) ||
-                $item['kcg_is_deposit'] !== 'yes'
+                empty( $item['wpshpp_is_deposit'] ) ||
+                $item['wpshpp_is_deposit'] !== 'yes'
             ) {
                 continue;
             }
@@ -406,8 +406,8 @@ class KCGPartial_Deposit_Frontend {
             $item_shipping = $shipping_total * $item_ratio;
 
             // Deposit vs remaining (raw)
-            $deposit_raw   = (float) $item['kcg_deposit_per_unit'] * $qty;
-            $remaining_raw = (float) $item['kcg_deposit_remaining_per_unit'] * $qty;
+            $deposit_raw   = (float) $item['wpshpp_deposit_per_unit'] * $qty;
+            $remaining_raw = (float) $item['wpshpp_deposit_remaining_per_unit'] * $qty;
 
             $item_total_raw = $deposit_raw + $remaining_raw;
 
@@ -445,21 +445,21 @@ class KCGPartial_Deposit_Frontend {
         // STEP 3: Render HTML
         ob_start();
         ?>
-        <div class="kcg-deposit-tooltip-content">
-            <div class="kcg-deposit-breakdown-details">
-                <strong><?php esc_html_e( 'This includes:', 'kcgpartial' ); ?></strong><br>
+        <div class="wpshpp-deposit-tooltip-content">
+            <div class="wpshpp-deposit-breakdown-details">
+                <strong><?php esc_html_e( 'This includes:', 'wc-partial-payments' ); ?></strong><br>
                 <ul>
                     <?php foreach ( $rows as $row ) : ?>
                         <li>
                             <span>
-                                <?php esc_html_e( 'First Deposit', 'kcgpartial' ); ?>
+                                <?php esc_html_e( 'First Deposit', 'wc-partial-payments' ); ?>
                                 <?php echo wc_price( $row['deposit'] ); ?><br>
 
-                                <?php esc_html_e( 'Remaining', 'kcgpartial' ); ?>
+                                <?php esc_html_e( 'Remaining', 'wc-partial-payments' ); ?>
                                 <?php echo wc_price( $row['remaining'] ); ?><br>
 
                                 <?php if ( $row['discount'] > 0 ) : ?>
-                                    (<?php esc_html_e( 'Discount:', 'kcgpartial' ); ?>
+                                    (<?php esc_html_e( 'Discount:', 'wc-partial-payments' ); ?>
                                     <?php echo wc_price( $row['discount'] ); ?>)
                                 <?php endif; ?>
                             </span>
@@ -468,7 +468,7 @@ class KCGPartial_Deposit_Frontend {
 
                     <li>
                         <span>
-                            <?php esc_html_e( 'Total:', 'kcgpartial' ); ?>
+                            <?php esc_html_e( 'Total:', 'wc-partial-payments' ); ?>
                             <?php echo wc_price( $grand_total ); ?>
                         </span>
                     </li>
@@ -484,7 +484,7 @@ class KCGPartial_Deposit_Frontend {
      * Create parent order and child orders when initial order is created.
      * Hook: woocommerce_checkout_create_order
      */
-    public function on_checkout_create_order( $parent_order, $data ) {
+    public function wpshpp_on_checkout_create_order( $parent_order, $data ) {
         $cart = WC()->cart;
         if ( ! $cart ) return;
 
@@ -498,11 +498,11 @@ class KCGPartial_Deposit_Frontend {
             $qty = (int) $cart_item['quantity'];
 
             // Original price
-            $original_unit_price = isset( $cart_item['kcg_original_price'] ) 
-                ? floatval( $cart_item['kcg_original_price'] ) 
+            $original_unit_price = isset( $cart_item['wpshpp_original_price'] ) 
+                ? floatval( $cart_item['wpshpp_original_price'] ) 
                 : floatval( $product->get_price() );
 
-            if ( isset( $cart_item['kcg_is_deposit'] ) && $cart_item['kcg_is_deposit'] === 'yes' ) {
+            if ( isset( $cart_item['wpshpp_is_deposit'] ) && $cart_item['wpshpp_is_deposit'] === 'yes' ) {
                 // Deposit item
                 $item_data = [
                     'cart_item_key' => $cart_item_key,
@@ -510,9 +510,9 @@ class KCGPartial_Deposit_Frontend {
                     'variation_id'  => $cart_item['variation_id'] ?? 0,
                     'qty'           => $qty,
                     'original_unit_price' => $original_unit_price,
-                    'deposit_per_unit' => $cart_item['kcg_deposit_per_unit'] ?? 0,
-                    'balance_per_unit' => $cart_item['kcg_deposit_remaining_per_unit'] ?? 0,
-                    'settings'      => $cart_item['kcg_deposit_settings'],
+                    'deposit_per_unit' => $cart_item['wpshpp_deposit_per_unit'] ?? 0,
+                    'balance_per_unit' => $cart_item['wpshpp_deposit_remaining_per_unit'] ?? 0,
+                    'settings'      => $cart_item['wpshpp_deposit_settings'],
                 ];
 
                 // Calculate totals
@@ -522,8 +522,8 @@ class KCGPartial_Deposit_Frontend {
 
                 $deposit_items[] = $item_data;
 
-                if ( isset($cart_item['kcg_deposit_settings']['type']) && 
-                    $cart_item['kcg_deposit_settings']['type'] === 'plan' ) {
+                if ( isset($cart_item['wpshpp_deposit_settings']['type']) && 
+                    $cart_item['wpshpp_deposit_settings']['type'] === 'plan' ) {
                     $has_payment_plan = true;
                 }
             } else {
@@ -575,13 +575,13 @@ class KCGPartial_Deposit_Frontend {
         $parent_total = $normal_total + $deposit_total + $balance_total;
 
         // Store parent meta
-        $parent_order->update_meta_data( '_kcg_payment_role', 'parent' );
-        $parent_order->update_meta_data( '_kcg_normal_total', $normal_total );
-        $parent_order->update_meta_data( '_kcg_deposit_total', $deposit_total );
-        $parent_order->update_meta_data( '_kcg_balance_total', $balance_total );
-        $parent_order->update_meta_data( '_kcg_has_payment_plan', $has_payment_plan ? 'yes' : 'no' );
-        $parent_order->update_meta_data( '_kcg_coupon_factor', $coupon_factor );
-        $parent_order->update_meta_data( '_kcg_parent_total', $parent_total );
+        $parent_order->update_meta_data( '_wpshpp_payment_role', 'parent' );
+        $parent_order->update_meta_data( '_wpshpp_normal_total', $normal_total );
+        $parent_order->update_meta_data( '_wpshpp_deposit_total', $deposit_total );
+        $parent_order->update_meta_data( '_wpshpp_balance_total', $balance_total );
+        $parent_order->update_meta_data( '_wpshpp_has_payment_plan', $has_payment_plan ? 'yes' : 'no' );
+        $parent_order->update_meta_data( '_wpshpp_coupon_factor', $coupon_factor );
+        $parent_order->update_meta_data( '_wpshpp_parent_total', $parent_total );
 
         // Store deposit items with coupon applied
         $stored_deposit_items = [];
@@ -609,11 +609,11 @@ class KCGPartial_Deposit_Frontend {
             $stored_deposit_items[] = $stored_item;
         }
 
-        $parent_order->update_meta_data( '_kcg_deposit_items', wp_json_encode( $stored_deposit_items ) );
+        $parent_order->update_meta_data( '_wpshpp_deposit_items', wp_json_encode( $stored_deposit_items ) );
 
         // Capture selected payment gateway from checkout (source of truth)
         if ( ! empty( $data['payment_method'] ) ) {
-            $parent_order->update_meta_data( '_kcg_selected_gateway', sanitize_text_field( $data['payment_method'] ) );
+            $parent_order->update_meta_data( '_wpshpp_selected_gateway', sanitize_text_field( $data['payment_method'] ) );
         }
 
         $parent_order->set_total( $parent_total );
@@ -628,11 +628,11 @@ class KCGPartial_Deposit_Frontend {
 		}
 
         // Update parent with child IDs
-        $parent_order->update_meta_data( '_kcg_child_order_ids', $child_orders );
-        $parent_order->update_meta_data( '_kcg_total_children', count( $child_orders ) );
+        $parent_order->update_meta_data( '_wpshpp_child_order_ids', $child_orders );
+        $parent_order->update_meta_data( '_wpshpp_total_children', count( $child_orders ) );
 
         // CHECK CHILD 1 PAYMENT STATUS
-		$first_child_payment = $parent_order->get_meta( '_kcg_first_child_payment_status' );
+		$first_child_payment = $parent_order->get_meta( '_wpshpp_first_child_payment_status' );
 
 		if ( $first_child_payment === 'failed' ) {
 			// Set parent as real failed order
@@ -652,7 +652,7 @@ class KCGPartial_Deposit_Frontend {
      */
     private function create_deposit_orders( $parent_order, $deposit_items, $normal_items, $parent_id, $coupon_factor = 1 ) {
         $child_orders = [];
-        $gateway_id = $parent_order->get_meta( '_kcg_selected_gateway' );
+        $gateway_id = $parent_order->get_meta( '_wpshpp_selected_gateway' );
 
         // === CHILD 1: Normal items FULL + Deposit DEPOSIT portion ===
         $child1 = wc_create_order([
@@ -682,10 +682,10 @@ class KCGPartial_Deposit_Frontend {
             $order_item->set_subtotal( $line_total );
             $order_item->set_total( $line_total );
 
-            $order_item->add_meta_data( '_kcg_is_normal_item', 'yes' );
-            $order_item->add_meta_data( '_kcg_cart_item_key', $item['cart_item_key'] );
-            $order_item->add_meta_data( '_kcg_coupon_factor', $coupon_factor );
-            $order_item->add_meta_data( '_kcg_original_price', $item['original_unit_price'] );
+            $order_item->add_meta_data( '_wpshpp_is_normal_item', 'yes' );
+            $order_item->add_meta_data( '_wpshpp_cart_item_key', $item['cart_item_key'] );
+            $order_item->add_meta_data( '_wpshpp_coupon_factor', $coupon_factor );
+            $order_item->add_meta_data( '_wpshpp_original_price', $item['original_unit_price'] );
 
             $child1->add_item( $order_item );
             $child1_total += $line_total;
@@ -704,14 +704,14 @@ class KCGPartial_Deposit_Frontend {
             $order_item->set_subtotal( $deposit_amount );
             $order_item->set_total( $deposit_amount );
 
-            $order_item->add_meta_data( '_kcg_is_deposit_item', 'yes' );
-            $order_item->add_meta_data( '_kcg_original_price', $item['original_price'] );
-            $order_item->add_meta_data( '_kcg_deposit_type', $item['settings']['type'] ?? '' );
-            $order_item->add_meta_data( '_kcg_cart_item_key', $item['cart_item_key'] );
-            $order_item->add_meta_data( '_kcg_coupon_factor', $coupon_factor );
-            $order_item->add_meta_data( '_kcg_deposit_portion', 'deposit' );
-            $order_item->add_meta_data( '_kcg_deposit_amount', $item['deposit_per_unit'] );
-            $order_item->add_meta_data( '_kcg_balance_amount', $item['balance_per_unit'] );
+            $order_item->add_meta_data( '_wpshpp_is_deposit_item', 'yes' );
+            $order_item->add_meta_data( '_wpshpp_original_price', $item['original_price'] );
+            $order_item->add_meta_data( '_wpshpp_deposit_type', $item['settings']['type'] ?? '' );
+            $order_item->add_meta_data( '_wpshpp_cart_item_key', $item['cart_item_key'] );
+            $order_item->add_meta_data( '_wpshpp_coupon_factor', $coupon_factor );
+            $order_item->add_meta_data( '_wpshpp_deposit_portion', 'deposit' );
+            $order_item->add_meta_data( '_wpshpp_deposit_amount', $item['deposit_per_unit'] );
+            $order_item->add_meta_data( '_wpshpp_balance_amount', $item['balance_per_unit'] );
 
             $child1->add_item( $order_item );
             $child1_total += $deposit_amount;
@@ -742,7 +742,7 @@ class KCGPartial_Deposit_Frontend {
             }
         }
 
-        $parent_order->update_meta_data( '_kcg_first_child_payment_status', $first_child_payment_status );
+        $parent_order->update_meta_data( '_wpshpp_first_child_payment_status', $first_child_payment_status );
 
 //         $this->save_parent_child_relationship( $child1->get_id(), $parent_id );
         $this->hide_child_from_orders_screen( $child1 );
@@ -773,14 +773,14 @@ class KCGPartial_Deposit_Frontend {
             $order_item->set_subtotal( $balance_amount );
             $order_item->set_total( $balance_amount );
 
-            $order_item->add_meta_data( '_kcg_is_deposit_item', 'yes' );
-            $order_item->add_meta_data( '_kcg_original_price', $item['original_price'] );
-            $order_item->add_meta_data( '_kcg_deposit_type', $item['settings']['type'] ?? '' );
-            $order_item->add_meta_data( '_kcg_cart_item_key', $item['cart_item_key'] );
-            $order_item->add_meta_data( '_kcg_coupon_factor', $coupon_factor );
-            $order_item->add_meta_data( '_kcg_deposit_portion', 'balance' );
-            $order_item->add_meta_data( '_kcg_deposit_amount', $item['deposit_per_unit'] );
-            $order_item->add_meta_data( '_kcg_balance_amount', $item['balance_per_unit'] );
+            $order_item->add_meta_data( '_wpshpp_is_deposit_item', 'yes' );
+            $order_item->add_meta_data( '_wpshpp_original_price', $item['original_price'] );
+            $order_item->add_meta_data( '_wpshpp_deposit_type', $item['settings']['type'] ?? '' );
+            $order_item->add_meta_data( '_wpshpp_cart_item_key', $item['cart_item_key'] );
+            $order_item->add_meta_data( '_wpshpp_coupon_factor', $coupon_factor );
+            $order_item->add_meta_data( '_wpshpp_deposit_portion', 'balance' );
+            $order_item->add_meta_data( '_wpshpp_deposit_amount', $item['deposit_per_unit'] );
+            $order_item->add_meta_data( '_wpshpp_balance_amount', $item['balance_per_unit'] );
 
             $child2->add_item( $order_item );
             $child2_total += $balance_amount;
@@ -802,7 +802,7 @@ class KCGPartial_Deposit_Frontend {
     private function create_payment_plan_orders( $parent_order, $deposit_items, $normal_items, $parent_id, $coupon_factor = 1 ) {
         $child_orders = [];
 
-        $gateway_id = $parent_order->get_meta('_kcg_selected_gateway');
+        $gateway_id = $parent_order->get_meta('_wpshpp_selected_gateway');
 
         $plan_items = [];
         $regular_deposit_items = [];
@@ -825,7 +825,7 @@ class KCGPartial_Deposit_Frontend {
 
         foreach ($plan_items as $item) {
             $plan_id = $item['settings']['plan_id'] ?? '';
-            $plans = get_option('kcgpartial_get_plan_lists', array());
+            $plans = get_option('wpshpp_partial_get_plan_lists', array());
             if (is_string($plans)) $plans = json_decode($plans, true);
             $plan = $plans[$plan_id] ?? [];
             $installments = $plan['schedule-data'] ?? [];
@@ -884,10 +884,10 @@ class KCGPartial_Deposit_Frontend {
                     $order_item->set_subtotal($item_total);
                     $order_item->set_total($item_total);
 
-                    $order_item->add_meta_data('_kcg_is_normal_item', 'yes');
-                    $order_item->add_meta_data('_kcg_cart_item_key', $item['cart_item_key']);
-                    $order_item->add_meta_data('_kcg_coupon_factor', $coupon_factor);
-                    $order_item->add_meta_data('_kcg_installment_index', $installment_index);
+                    $order_item->add_meta_data('_wpshpp_is_normal_item', 'yes');
+                    $order_item->add_meta_data('_wpshpp_cart_item_key', $item['cart_item_key']);
+                    $order_item->add_meta_data('_wpshpp_coupon_factor', $coupon_factor);
+                    $order_item->add_meta_data('_wpshpp_installment_index', $installment_index);
 
                     $child->add_item($order_item);
                     $child_total += $item_total;
@@ -906,13 +906,13 @@ class KCGPartial_Deposit_Frontend {
                     $order_item->set_subtotal($deposit_amount);
                     $order_item->set_total($deposit_amount);
 
-                    $order_item->add_meta_data('_kcg_is_deposit_item', 'yes');
-                    $order_item->add_meta_data('_kcg_original_price', $item['original_price']);
-                    $order_item->add_meta_data('_kcg_deposit_type', $item['settings']['type'] ?? '');
-                    $order_item->add_meta_data('_kcg_cart_item_key', $item['cart_item_key']);
-                    $order_item->add_meta_data('_kcg_coupon_factor', $coupon_factor);
-                    $order_item->add_meta_data('_kcg_installment_index', $installment_index);
-                    $order_item->add_meta_data('_kcg_deposit_portion', 'deposit');
+                    $order_item->add_meta_data('_wpshpp_is_deposit_item', 'yes');
+                    $order_item->add_meta_data('_wpshpp_original_price', $item['original_price']);
+                    $order_item->add_meta_data('_wpshpp_deposit_type', $item['settings']['type'] ?? '');
+                    $order_item->add_meta_data('_wpshpp_cart_item_key', $item['cart_item_key']);
+                    $order_item->add_meta_data('_wpshpp_coupon_factor', $coupon_factor);
+                    $order_item->add_meta_data('_wpshpp_installment_index', $installment_index);
+                    $order_item->add_meta_data('_wpshpp_deposit_portion', 'deposit');
 
                     $child->add_item($order_item);
                     $child_total += $deposit_amount;
@@ -937,14 +937,14 @@ class KCGPartial_Deposit_Frontend {
                     $order_item->set_subtotal($amount);
                     $order_item->set_total($amount);
 
-                    $order_item->add_meta_data('_kcg_is_deposit_item', 'yes');
-                    $order_item->add_meta_data('_kcg_original_price', $item['original_price']);
-                    $order_item->add_meta_data('_kcg_deposit_type', 'plan');
-                    $order_item->add_meta_data('_kcg_installment_percent', $inst_percentage);
-                    $order_item->add_meta_data('_kcg_cart_item_key', $item['cart_item_key']);
-                    $order_item->add_meta_data('_kcg_coupon_factor', $coupon_factor);
-                    $order_item->add_meta_data('_kcg_installment_index', $installment_index);
-                    $order_item->add_meta_data('_kcg_item_full_amount', $item['full_amount']);
+                    $order_item->add_meta_data('_wpshpp_is_deposit_item', 'yes');
+                    $order_item->add_meta_data('_wpshpp_original_price', $item['original_price']);
+                    $order_item->add_meta_data('_wpshpp_deposit_type', 'plan');
+                    $order_item->add_meta_data('_wpshpp_installment_percent', $inst_percentage);
+                    $order_item->add_meta_data('_wpshpp_cart_item_key', $item['cart_item_key']);
+                    $order_item->add_meta_data('_wpshpp_coupon_factor', $coupon_factor);
+                    $order_item->add_meta_data('_wpshpp_installment_index', $installment_index);
+                    $order_item->add_meta_data('_wpshpp_item_full_amount', $item['full_amount']);
 
                     $child->add_item($order_item);
                     $child_total += $amount;
@@ -970,7 +970,7 @@ class KCGPartial_Deposit_Frontend {
                     }
                 }
 
-                $parent_order->update_meta_data( '_kcg_first_child_payment_status', $first_child_payment_status );
+                $parent_order->update_meta_data( '_wpshpp_first_child_payment_status', $first_child_payment_status );
             }
 
 //             $this->save_parent_child_relationship($child->get_id(), $parent_id);
@@ -1000,13 +1000,13 @@ class KCGPartial_Deposit_Frontend {
                 $order_item->set_quantity($item['qty']);
                 $order_item->set_subtotal($item['balance']);
                 $order_item->set_total($item['balance']);
-                $order_item->add_meta_data('_kcg_is_deposit_item', 'yes');
-                $order_item->add_meta_data('_kcg_original_price', $item['original_price']);
-                $order_item->add_meta_data('_kcg_deposit_type', $item['settings']['type'] ?? '');
-                $order_item->add_meta_data('_kcg_cart_item_key', $item['cart_item_key']);
-                $order_item->add_meta_data('_kcg_coupon_factor', $coupon_factor);
-                $order_item->add_meta_data('_kcg_installment_index', $max_installments + 1);
-                $order_item->add_meta_data('_kcg_deposit_portion', 'balance');
+                $order_item->add_meta_data('_wpshpp_is_deposit_item', 'yes');
+                $order_item->add_meta_data('_wpshpp_original_price', $item['original_price']);
+                $order_item->add_meta_data('_wpshpp_deposit_type', $item['settings']['type'] ?? '');
+                $order_item->add_meta_data('_wpshpp_cart_item_key', $item['cart_item_key']);
+                $order_item->add_meta_data('_wpshpp_coupon_factor', $coupon_factor);
+                $order_item->add_meta_data('_wpshpp_installment_index', $max_installments + 1);
+                $order_item->add_meta_data('_wpshpp_deposit_portion', 'balance');
 
                 $balance_order->add_item($order_item);
                 $balance_total += $item['balance'];
@@ -1036,14 +1036,14 @@ class KCGPartial_Deposit_Frontend {
             $child_order->set_address( $parent_order->get_address( 'shipping' ), 'shipping' );
         }
         
-        $child_order->update_meta_data( '_kcg_payment_role', 'child' );
-        $child_order->update_meta_data( '_kcg_parent_order_id', $parent_id );
-        $child_order->update_meta_data( '_kcg_installment_index', $index );
-        $child_order->update_meta_data( '_kcg_installment_type', $type );
+        $child_order->update_meta_data( '_wpshpp_payment_role', 'child' );
+        $child_order->update_meta_data( '_wpshpp_parent_order_id', $parent_id );
+        $child_order->update_meta_data( '_wpshpp_installment_index', $index );
+        $child_order->update_meta_data( '_wpshpp_installment_type', $type );
         
         // Set customer note explaining this is a partial payment
         $note = sprintf( 
-            __( 'Partial payment %d of order #%d', 'kcgpartial' ), 
+            __( 'Partial payment %d of order #%d', 'wc-partial-payments' ), 
             $index, 
             $parent_id 
         );
@@ -1077,7 +1077,7 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Filter orders for new Orders screen (wc-orders)
      */
-    public function filter_wc_orders_screen( $query_args ) {
+    public function wpshpp_filter_wc_orders_screen( $query_args ) {
 
 		// $query_args['parent'] = 0;
         
@@ -1110,22 +1110,22 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Deposit/Partial Order Status Management
      */
-    public function kcgpartial_manage_order_status_on_successful_payment( $order_id ) {
+    public function wpshpp_partial_manage_order_status_on_successful_payment( $order_id ) {
         $order = wc_get_order( $order_id );
-        if ( ! $order || $order->get_meta( '_kcg_payment_role' ) !== 'parent' ) {
+        if ( ! $order || $order->get_meta( '_wpshpp_payment_role' ) !== 'parent' ) {
             return;
         }
         
         // Setting total amount of order
-        $order_total = (float) $order->get_meta( '_kcg_parent_total' );
+        $order_total = (float) $order->get_meta( '_wpshpp_parent_total' );
 
-        // $deposit_amout = $order->get_meta('_kcg_deposit_total');
-        // $balance_total = $order->get_meta('_kcg_balance_total');
+        // $deposit_amout = $order->get_meta('_wpshpp_deposit_total');
+        // $balance_total = $order->get_meta('_wpshpp_balance_total');
         $order->set_total( $order_total );
         $order->set_status( 'wc-partially-paid' );
         $order->save();
 
-        $child_ids = (array) $order->get_meta( '_kcg_child_order_ids' );
+        $child_ids = (array) $order->get_meta( '_wpshpp_child_order_ids' );
         if ( empty( $child_ids ) ) return;
 
         $first_child = wc_get_order( $child_ids[0] );
@@ -1140,18 +1140,18 @@ class KCGPartial_Deposit_Frontend {
 
             if ( ! empty( $subscriptions ) ) {
                 $keys_to_remove = [
-                    '_kcg_payment_role',
-                    '_kcg_normal_total',
-                    '_kcg_deposit_total',
-                    '_kcg_balance_total',
-                    '_kcg_has_payment_plan',
-                    '_kcg_coupon_factor',
-                    '_kcg_parent_total',
-                    '_kcg_deposit_items',
-                    '_kcg_selected_gateway',
-                    '_kcg_child_order_ids',
-                    '_kcg_total_children',
-                    '_kcg_first_child_payment_status',
+                    '_wpshpp_payment_role',
+                    '_wpshpp_normal_total',
+                    '_wpshpp_deposit_total',
+                    '_wpshpp_balance_total',
+                    '_wpshpp_has_payment_plan',
+                    '_wpshpp_coupon_factor',
+                    '_wpshpp_parent_total',
+                    '_wpshpp_deposit_items',
+                    '_wpshpp_selected_gateway',
+                    '_wpshpp_child_order_ids',
+                    '_wpshpp_total_children',
+                    '_wpshpp_first_child_payment_status',
                 ];
 
                 foreach ( $subscriptions as $subscription ) {
@@ -1170,24 +1170,24 @@ class KCGPartial_Deposit_Frontend {
      * Update parent order status when child order is paid
      * Hook: woocommerce_order_status_changed
      */
-    public function update_parent_status( $order_id, $old_status, $new_status ) {
+    public function wpshpp_update_parent_status( $order_id, $old_status, $new_status ) {
         // Only process when order is completed or processing (paid)
         if ( ! in_array( $new_status, array( 'completed', 'processing' ) ) ) {
             return;
         }
 
         $order = wc_get_order( $order_id );
-        if ( ! $order || $order->get_meta( '_kcg_payment_role' ) !== 'child' ) {
+        if ( ! $order || $order->get_meta( '_wpshpp_payment_role' ) !== 'child' ) {
             return;
         }
 
-        $parent_id = $order->get_meta( '_kcg_parent_order_id' );
+        $parent_id = $order->get_meta( '_wpshpp_parent_order_id' );
         $parent = wc_get_order( $parent_id );
         if ( ! $parent ) return;
 
         // Get all child orders
-        $child_ids = (array) $parent->get_meta( '_kcg_child_order_ids' );
-        $total_children = (int) $parent->get_meta( '_kcg_total_children' );
+        $child_ids = (array) $parent->get_meta( '_wpshpp_child_order_ids' );
+        $total_children = (int) $parent->get_meta( '_wpshpp_total_children' );
         
         if ( empty( $child_ids ) || $total_children === 0 ) {
             return;
@@ -1203,20 +1203,20 @@ class KCGPartial_Deposit_Frontend {
         }
 
         // Update parent meta with payment progress
-        $parent->update_meta_data( '_kcg_paid_children', $paid_children );
-        $parent->update_meta_data( '_kcg_payment_progress', round( ( $paid_children / $total_children ) * 100, 2 ) );
+        $parent->update_meta_data( '_wpshpp_paid_children', $paid_children );
+        $parent->update_meta_data( '_wpshpp_payment_progress', round( ( $paid_children / $total_children ) * 100, 2 ) );
 
         // Update parent status based on payment progress
         if ( $paid_children === $total_children ) {
             // All children paid
             $parent->set_status( 'completed' );
-            $parent->add_order_note( __( 'All partial payments have been completed.', 'kcgpartial' ) );
+            $parent->add_order_note( __( 'All partial payments have been completed.', 'wc-partial-payments' ) );
         } elseif ( $paid_children > 0 ) {
             // Some payments made
             $parent->set_status( 'wc-partially-paid' );
             $parent->add_order_note( 
                 sprintf( 
-                    __( 'Partial payment received. %d of %d installments paid.', 'kcgpartial' ),
+                    __( 'Partial payment received. %d of %d installments paid.', 'wc-partial-payments' ),
                     $paid_children,
                     $total_children
                 )
@@ -1229,11 +1229,11 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Add meta box to parent order for child orders
      */
-    public function add_partial_orders_meta_box() {
+    public function wpshpp_add_partial_orders_meta_box() {
         add_meta_box(
-            'kcg-partial-orders',
-            __( 'Partial Payments', 'kcgpartial' ),
-            array( $this, 'render_partial_orders_meta_box' ),
+            'wpshpp-partial-orders',
+            __( 'Partial Payments', 'wc-partial-payments' ),
+            array( $this, 'wpshpp_render_partial_orders_meta_box' ),
             'shop_order',
             'side',
             'high'
@@ -1243,25 +1243,25 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Render meta box content
      */
-    public function render_partial_orders_meta_box( $post ) {
+    public function wpshpp_render_partial_orders_meta_box( $post ) {
         $order = wc_get_order( $post->ID );
-        if ( ! $order || $order->get_meta( '_kcg_payment_role' ) !== 'parent' ) {
-            echo '<p>' . __( 'This is not a partial payment order.', 'kcgpartial' ) . '</p>';
+        if ( ! $order || $order->get_meta( '_wpshpp_payment_role' ) !== 'parent' ) {
+            echo '<p>' . __( 'This is not a partial payment order.', 'wc-partial-payments' ) . '</p>';
             return;
         }
 
-        $child_ids = (array) $order->get_meta( '_kcg_child_order_ids' );
+        $child_ids = (array) $order->get_meta( '_wpshpp_child_order_ids' );
         if ( empty( $child_ids ) ) {
-            echo '<p>' . __( 'No partial payments found.', 'kcgpartial' ) . '</p>';
+            echo '<p>' . __( 'No partial payments found.', 'wc-partial-payments' ) . '</p>';
             return;
         }
 
-        echo '<div class="kcg-partial-orders-list">';
+        echo '<div class="wpshpp-partial-orders-list">';
         echo '<table class="widefat">';
         echo '<thead><tr>';
-        echo '<th>' . __( 'Installment', 'kcgpartial' ) . '</th>';
-        echo '<th>' . __( 'Amount', 'kcgpartial' ) . '</th>';
-        echo '<th>' . __( 'Status', 'kcgpartial' ) . '</th>';
+        echo '<th>' . __( 'Installment', 'wc-partial-payments' ) . '</th>';
+        echo '<th>' . __( 'Amount', 'wc-partial-payments' ) . '</th>';
+        echo '<th>' . __( 'Status', 'wc-partial-payments' ) . '</th>';
         echo '</tr></thead><tbody>';
 
         foreach ( $child_ids as $index => $child_id ) {
@@ -1274,7 +1274,7 @@ class KCGPartial_Deposit_Frontend {
             $status_class = sanitize_html_class( $child->get_status() );
             
             echo '<tr>';
-            echo '<td><a href="' . admin_url( 'admin.php?page=wc-orders&id=' . $child_id . '&action=edit' ) . '">' . sprintf( __( '#%d', 'kcgpartial' ), $installment_no ) . '</a></td>';
+            echo '<td><a href="' . admin_url( 'admin.php?page=wc-orders&id=' . $child_id . '&action=edit' ) . '">' . sprintf( __( '#%d', 'wc-partial-payments' ), $installment_no ) . '</a></td>';
             echo '<td>' . $amount . '</td>';
             echo '<td><span class="order-status status-' . $status_class . '">' . esc_html( $status ) . '</span></td>';
             echo '</tr>';
@@ -1283,16 +1283,16 @@ class KCGPartial_Deposit_Frontend {
         echo '</tbody></table>';
         
         // Show payment progress
-        $paid_children = (int) $order->get_meta( '_kcg_paid_children' );
-        $total_children = (int) $order->get_meta( '_kcg_total_children' );
+        $paid_children = (int) $order->get_meta( '_wpshpp_paid_children' );
+        $total_children = (int) $order->get_meta( '_wpshpp_total_children' );
         $progress = $total_children > 0 ? round( ( $paid_children / $total_children ) * 100, 1 ) : 0;
         
-        echo '<div class="kcg-payment-progress" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
-        echo '<p><strong>' . __( 'Payment Progress:', 'kcgpartial' ) . '</strong></p>';
+        echo '<div class="wpshpp-payment-progress" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+        echo '<p><strong>' . __( 'Payment Progress:', 'wc-partial-payments' ) . '</strong></p>';
         echo '<div style="background: #f1f1f1; height: 20px; border-radius: 10px; overflow: hidden;">';
         echo '<div style="background: #46b450; height: 100%; width: ' . $progress . '%; transition: width 0.3s;"></div>';
         echo '</div>';
-        echo '<p style="text-align: center; margin: 5px 0 0;">' . $paid_children . '/' . $total_children . ' ' . __( 'payments completed', 'kcgpartial' ) . ' (' . $progress . '%)</p>';
+        echo '<p style="text-align: center; margin: 5px 0 0;">' . $paid_children . '/' . $total_children . ' ' . __( 'payments completed', 'wc-partial-payments' ) . ' (' . $progress . '%)</p>';
         echo '</div>';
         
         echo '</div>';
@@ -1301,9 +1301,9 @@ class KCGPartial_Deposit_Frontend {
     /**
      * Display payment schedule on frontend order details page
      */
-    public function display_payment_schedule( $order ) {
+    public function wpshpp_display_payment_schedule( $order ) {
         // $order = wc_get_order( $order_id );
-        if ( ! $order || $order->get_meta( '_kcg_payment_role' ) !== 'parent' ) {
+        if ( ! $order || $order->get_meta( '_wpshpp_payment_role' ) !== 'parent' ) {
             return;
         }
 
@@ -1322,28 +1322,28 @@ class KCGPartial_Deposit_Frontend {
 
 
         if(!empty($plan_id)) {
-            $payment_plans = get_option('kcgpartial_get_plan_lists', array());
+            $payment_plans = get_option('wpshpp_partial_get_plan_lists', array());
             $payment_plans = json_decode($payment_plans, true);
             $plan_data = $payment_plans[$plan_id];
             $plan_data = $plan_data['schedule-data'];
             // var_dump($plan_data);
         }
 
-        $child_ids = (array) $order->get_meta( '_kcg_child_order_ids' );
+        $child_ids = (array) $order->get_meta( '_wpshpp_child_order_ids' );
         if ( empty( $child_ids ) ) return;
 
 		// var_dump($order->get_id());
 
-        echo '<div class="kcg-payment-schedule">';
-            echo '<h3>' . __( 'Payment Schedule', 'kcgpartial' ) . '</h3>';
+        echo '<div class="wpshpp-payment-schedule">';
+            echo '<h3>' . __( 'Payment Schedule', 'wc-partial-payments' ) . '</h3>';
             echo '<table class="woocommerce-table woocommerce-table--payment-schedule shop_table payment_schedule">';
                 echo '<thead>';
                     echo '<tr>';
-                        echo '<th>' . __( 'Installment', 'kcgpartial' ) . '</th>';
-                        echo '<th>' . __( 'Amount', 'kcgpartial' ) . '</th>';
-                        echo '<th>' . __( 'Status', 'kcgpartial' ) . '</th>';
-                        echo '<th>' . __( 'Actions', 'kcgpartial' ) . '</th>';
-                        echo '<th>' . __( 'Installment Date', 'kcgpartial' ) . '</th>';
+                        echo '<th>' . __( 'Installment', 'wc-partial-payments' ) . '</th>';
+                        echo '<th>' . __( 'Amount', 'wc-partial-payments' ) . '</th>';
+                        echo '<th>' . __( 'Status', 'wc-partial-payments' ) . '</th>';
+                        echo '<th>' . __( 'Actions', 'wc-partial-payments' ) . '</th>';
+                        echo '<th>' . __( 'Installment Date', 'wc-partial-payments' ) . '</th>';
                         echo '<th></th>';
                     echo '</tr>';
                 echo '</thead>';
@@ -1355,7 +1355,7 @@ class KCGPartial_Deposit_Frontend {
 
 					// if($order->get_id() != $child->get_parent_id()) continue;
 
-                    $product_lists = $this->kcgpartial_display_products_lists_by_id( $child );
+                    $product_lists = $this->wpshpp_partial_display_products_lists_by_id( $child );
 
                     $inst_key = array_search($child_id, $child_ids);
                     $inst_item = isset($plan_data[$inst_key]) ? $plan_data[$inst_key] : '';
@@ -1364,7 +1364,7 @@ class KCGPartial_Deposit_Frontend {
                     $order_created = date( 'Y-m-d', $order_time );
                     $interval_value = isset($inst_item['interval_value']) ? $inst_item['interval_value'] : '';
                     $interval_time = isset($inst_item['interval_time']) ? $inst_item['interval_time'] : '';
-                    $scheduled_time = kcgpartial_get_installment_date_from_period($order_created, $interval_value, $interval_time);
+                    $scheduled_time = wpshpp_partial_get_installment_date_from_period($order_created, $interval_value, $interval_time);
 
                     if($scheduled_time === false){
                         $scheduled_time = 'N/A';
@@ -1378,14 +1378,14 @@ class KCGPartial_Deposit_Frontend {
                     $order_number = !empty($order_number) ? $child->get_order_number() : $child->get_id();
                     
                     echo '<tr>';
-                        echo '<td>' . sprintf( __( 'Installment #%d', 'kcgpartial' ), $installment_no ) . $product_lists .'</td>';
+                        echo '<td>' . sprintf( __( 'Installment #%d', 'wc-partial-payments' ), $installment_no ) . $product_lists .'</td>';
                         echo '<td>' . $amount . '</td>';
                         echo '<td><span class="status-' . esc_attr( $child->get_status() ) . '">' . esc_html( $status ) . '</span></td>';
                         
                         if ( $child->needs_payment() ) {
-                            echo '<td><a href="' . esc_url( $child->get_checkout_payment_url() ) . '" class="button pay"><span class="wrapper"><span class="label">' . __( 'Pay Early', 'kcgpartial' ) . '</span></span></a></td>';
+                            echo '<td><a href="' . esc_url( $child->get_checkout_payment_url() ) . '" class="button pay"><span class="wrapper"><span class="label">' . __( 'Pay Early', 'wc-partial-payments' ) . '</span></span></a></td>';
                         } else {
-                            echo '<td><span class="paid">' . __( 'Paid', 'kcgpartial' ) . '</span></td>';
+                            echo '<td><span class="paid">' . __( 'Paid', 'wc-partial-payments' ) . '</span></td>';
                         }
                         echo '<td>'.$scheduled_time.'</td>';
                         echo '<td><a href="' . get_edit_post_link( $child_id ) . '">#' . esc_html($order_number) . '</a></td>';
@@ -1402,9 +1402,9 @@ class KCGPartial_Deposit_Frontend {
 
 
     /**
-     * KCG Partial Payment get products list by id
+     * WP Partial Payments get products list by id
      */
-    public function kcgpartial_display_products_lists_by_id( $order ){
+    public function wpshpp_partial_display_products_lists_by_id( $order ){
         $product_lists = '';
         $items = $order->get_items();
         
@@ -1425,13 +1425,13 @@ class KCGPartial_Deposit_Frontend {
     
 
     /**
-     * KCG Partial Payment Order Edit page Partial Meta Box
+     * WP Partial Payments Order Edit page Partial Meta Box
      */
-    public function kcgpartial_partial_order_metabox(){
+    public function wpshpp_partial_order_metabox(){
         add_meta_box(
-            'kcgpartial_partial_order_data',            // Unique ID
-            __( 'Payment Schedule', 'kcg-partial-payment' ), // Title
-            array($this, 'kcgpartial_display_partial_order_data_callback'), // Callback function
+            'wpshpp_partial_partial_order_data',            // Unique ID
+            __( 'Payment Schedule', 'wc-partial-payments' ), // Title
+            array($this, 'wpshpp_partial_display_partial_order_data_callback'), // Callback function
             'woocommerce_page_wc-orders',                   // Post type
             'normal',                         // Context (normal, side, advanced)
             'high'                          // Priority (high, core, default, low)
@@ -1441,12 +1441,12 @@ class KCGPartial_Deposit_Frontend {
 
     
     /**
-     * KCG Partial Payment Order Edit page display partial order data
+     * WP Partial Payments Order Edit page display partial order data
      */
-    public function kcgpartial_display_partial_order_data_callback(){
+    public function wpshpp_partial_display_partial_order_data_callback(){
         $order_id = isset($_GET['id']) ? absint($_GET['id']) : 0;
         $order = wc_get_order( $order_id );
-        if ( ! $order || $order->get_meta( '_kcg_payment_role' ) !== 'parent' ) {
+        if ( ! $order || $order->get_meta( '_wpshpp_payment_role' ) !== 'parent' ) {
             return;
         }
 
@@ -1465,27 +1465,27 @@ class KCGPartial_Deposit_Frontend {
 
 
         if(!empty($plan_id)) {
-            $payment_plans = get_option('kcgpartial_get_plan_lists', array());
+            $payment_plans = get_option('wpshpp_partial_get_plan_lists', array());
             $payment_plans = json_decode($payment_plans, true);
             $plan_data = $payment_plans[$plan_id];
             $plan_data = $plan_data['schedule-data'];
             // var_dump($plan_data);
         }
 
-		// $child_orders = $this->kcgpartial_get_child_orders_by_parent( $order_id );
-        $child_ids = (array) $order->get_meta( '_kcg_child_order_ids' );
+		// $child_orders = $this->wpshpp_partial_get_child_orders_by_parent( $order_id );
+        $child_ids = (array) $order->get_meta( '_wpshpp_child_order_ids' );
         if ( empty( $child_ids ) ) return;
 
 		// if( !empty($child_orders) ) {
-		echo '<div class="kcg-payment-schedule-admin-panel">';
+		echo '<div class="wpshpp-payment-schedule-admin-panel">';
 			echo '<table class="woocommerce-table woocommerce-table--payment-schedule shop_table payment_schedule">';
 				echo '<thead>';
 					echo '<tr>';
-						echo '<th>' . __( 'Installment', 'kcgpartial' ) . '</th>';
-						echo '<th>' . __( 'Amount', 'kcgpartial' ) . '</th>';
-						echo '<th>' . __( 'Status', 'kcgpartial' ) . '</th>';
-						echo '<th>' . __( 'Actions', 'kcgpartial' ) . '</th>';
-						echo '<th>' . __( 'Installment Date', 'kcgpartial' ) . '</th>';
+						echo '<th>' . __( 'Installment', 'wc-partial-payments' ) . '</th>';
+						echo '<th>' . __( 'Amount', 'wc-partial-payments' ) . '</th>';
+						echo '<th>' . __( 'Status', 'wc-partial-payments' ) . '</th>';
+						echo '<th>' . __( 'Actions', 'wc-partial-payments' ) . '</th>';
+						echo '<th>' . __( 'Installment Date', 'wc-partial-payments' ) . '</th>';
 						echo '<th>Order Number</th>';
 					echo '</tr>';
 				echo '</thead>';
@@ -1503,7 +1503,7 @@ class KCGPartial_Deposit_Frontend {
 						$order_created = date( 'Y-m-d', $order_time );
 						$interval_value = isset($inst_item['interval_value']) ? $inst_item['interval_value'] : '';
 						$interval_time = isset($inst_item['interval_time']) ? $inst_item['interval_time'] : '';
-						$scheduled_time = kcgpartial_get_installment_date_from_period($order_created, $interval_value, $interval_time);
+						$scheduled_time = wpshpp_partial_get_installment_date_from_period($order_created, $interval_value, $interval_time);
 
 						if($scheduled_time === false){
 							$scheduled_time = 'N/A';
@@ -1517,14 +1517,14 @@ class KCGPartial_Deposit_Frontend {
 						
 						
 						echo '<tr>';
-							echo '<td>' . sprintf( __( 'Installment #%d', 'kcgpartial' ), $installment_no ) .' ('. $child_id .')</td>';
+							echo '<td>' . sprintf( __( 'Installment #%d', 'wc-partial-payments' ), $installment_no ) .' ('. $child_id .')</td>';
 							echo '<td>' . $amount . '</td>';
 							echo '<td><span class="status-' . esc_attr( $child->get_status() ) . '">' . esc_html( $status ) . '</span></td>';
 							
 							if ( $child->needs_payment() ) {
-								echo '<td><a href="' . esc_url( $child->get_checkout_payment_url() ) . '" class="button pay"><span class="wrapper"><span class="label">' . __( 'Pay Early', 'kcgpartial' ) . '</span></span></a></td>';
+								echo '<td><a href="' . esc_url( $child->get_checkout_payment_url() ) . '" class="button pay"><span class="wrapper"><span class="label">' . __( 'Pay Early', 'wc-partial-payments' ) . '</span></span></a></td>';
 							} else {
-								echo '<td><span class="paid">' . __( 'Paid', 'kcgpartial' ) . '</span></td>';
+								echo '<td><span class="paid">' . __( 'Paid', 'wc-partial-payments' ) . '</span></td>';
 							}
 							echo '<td>'.$scheduled_time.'</td>';
 							echo '<td><a href="' . get_edit_post_link( $child_id ) . '">#' . esc_html($order_number) . '</a></td>';
@@ -1542,11 +1542,11 @@ class KCGPartial_Deposit_Frontend {
 
 	
 	/**
-	 * KCG Partial Payment get partial orders by parent id
+	 * WP Partial Payments get partial orders by parent id
 	 *
      * @since      1.0.0
 	 */
-    public function kcgpartial_get_child_orders_by_parent( $parent_id ){
+    public function wpshpp_partial_get_child_orders_by_parent( $parent_id ){
 		$partials = wc_get_orders( [
 			'parent'   => $parent_id,
 			'orderby'  => 'ID',
@@ -1560,19 +1560,10 @@ class KCGPartial_Deposit_Frontend {
 
 
 
-    public function enqueue_deposit_payment_scripts() {
-        wp_enqueue_script(
-            'kcgpartial-deposit-payment-frontent-ui',
-            KCGPARTIAL_URL . 'assets/js/deposit-payment-frontent-ui.js',
-            array('jquery'),
-            '1.0',
-            true
-        );
+    public function wpshpp_enqueue_deposit_payment_scripts() {
+        wp_enqueue_script( 'wpshpp-deposit-payment-frontent-ui', WPSHPP_URL . 'assets/js/deposit-payment-frontent-ui.js', array('jquery'), '1.0',  true );
 
-        wp_enqueue_style(
-            'kcgpartial-deposit-payment-frontent-ui',
-            KCGPARTIAL_URL . 'assets/css/deposit-payment-frontent-ui.css',
-        );
+        wp_enqueue_style( 'wpshpp-deposit-payment-frontent-ui', WPSHPP_URL . 'assets/css/deposit-payment-frontent-ui.css', );
     }
 
 }

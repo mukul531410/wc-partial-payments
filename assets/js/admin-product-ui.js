@@ -2,28 +2,28 @@ jQuery(function($){
     var animationSpeed = 180;
 
     // Elements (selectors used by WooCommerce helper functions too)
-    var $panel          = $('#kcgpartial_deposit_panel');
-    var $enableInput    = $('#_kcgpartial_enable_deposit');
-    var $typeField      = $('#_kcgpartial_deposit_type').closest('.form-field');
-    var $valueField     = $('#_kcgpartial_deposit_value').closest('.form-field');
-    var $planField      = $('#_kcgpartial_payment_plan').closest('.form-field');
-    var $valueInput     = $('#_kcgpartial_deposit_value');
-    var $planSelect     = $('#_kcgpartial_payment_plan');
+    var $panel          = $('#wpshpp_partial_deposit_panel');
+    var $enableInput    = $('#_wpshpp_partial_enable_deposit');
+    var $typeField      = $('#_wpshpp_partial_deposit_type').closest('.form-field');
+    var $valueField     = $('#_wpshpp_partial_deposit_value').closest('.form-field');
+    var $planField      = $('#_wpshpp_partial_payment_plan').closest('.form-field');
+    var $valueInput     = $('#_wpshpp_partial_deposit_value');
+    var $planSelect     = $('#_wpshpp_partial_payment_plan');
 
     // --- UI: convert checkbox to toggle switch (visually) ---
     function buildToggle() {
         if ($enableInput.length === 0) return;
 
         // make sure we only build once
-        if ($enableInput.data('kcgpartial-toggle-built')) return;
-        $enableInput.data('kcgpartial-toggle-built', true);
+        if ($enableInput.data('wpshpp-partial-toggle-built')) return;
+        $enableInput.data('wpshpp-partial-toggle-built', true);
 
         // Hide original checkbox but keep it for form submit
         $enableInput.css({position:'absolute', left:'-9999px'});
 
         // Create toggle wrapper
-        var $wrap = $('<div class="kcgpartial-toggle-wrap" />');
-        var $switch = $('<button type="button" class="kcgpartial-toggle-switch" aria-pressed="false" tabindex="0"><span class="kcgpartial-toggle-knob"></span></button>');
+        var $wrap = $('<div class="wpshpp-partial-toggle-wrap" />');
+        var $switch = $('<button type="button" class="wpshpp-partial-toggle-switch" aria-pressed="false" tabindex="0"><span class="wpshpp-partial-toggle-knob"></span></button>');
         var $label = $enableInput.closest('.form-field').find('label').first();
 
         // Insert switch before label text
@@ -59,7 +59,7 @@ jQuery(function($){
     function updateVisibility(animated){
         animated = (typeof animated === 'undefined') ? true : animated;
         var enabled = $enableInput.is(':checked');
-        var type = $('#_kcgpartial_deposit_type').val();
+        var type = $('#_wpshpp_partial_deposit_type').val();
 
         // When tab first opened we want only checkbox visible.
         // Hide all fields first (we will show as required)
@@ -91,15 +91,15 @@ jQuery(function($){
 
     // --- Inline error handling ---
     function clearErrors(){
-        $panel.find('.kcgpartial-error').remove();
-        $panel.find('.kcgpartial-field-error').removeClass('kcgpartial-field-error');
+        $panel.find('.wpshpp-partial-error').remove();
+        $panel.find('.wpshpp-partial-field-error').removeClass('wpshpp-partial-field-error');
     }
     function showError($field, message){
         clearErrors();
         var $container = $field.closest('.form-field');
         if($container.length === 0) $container = $field;
-        $container.addClass('kcgpartial-field-error');
-        var $err = $('<p class="kcgpartial-error" />').text(message);
+        $container.addClass('wpshpp-partial-field-error');
+        var $err = $('<p class="wpshpp-partial-error" />').text(message);
         $container.append($err);
         // scroll to error if panel visible
         if($panel.is(':visible')){
@@ -117,12 +117,12 @@ jQuery(function($){
         }
 
         clearErrors();
-        var type = $('#_kcgpartial_deposit_type').val();
+        var type = $('#_wpshpp_partial_deposit_type').val();
 
         // deposit type required
         if(!type || type === ''){
             e.preventDefault();
-            showError($('#_kcgpartial_deposit_type'), 'Please select a deposit type.');
+            showError($('#_wpshpp_partial_deposit_type'), 'Please select a deposit type.');
             return false;
         }
 
@@ -161,7 +161,7 @@ jQuery(function($){
 
     // --- Helpers: format placeholder and display symbol ---
     function updateValuePlaceholder(){
-        var type = $('#_kcgpartial_deposit_type').val();
+        var type = $('#_wpshpp_partial_deposit_type').val();
         if(type === 'percentage'){
             $valueInput.attr('placeholder','e.g. 20%');
         } else {
@@ -180,7 +180,7 @@ jQuery(function($){
     $('body').on('click', '.product_data_tabs li, .product_data_tabs li a', function(){
         setTimeout(function(){
             // if our panel is visible now, ensure visibility rules run with animation
-            if($('#kcgpartial_deposit_panel').is(':visible')){
+            if($('#wpshpp_partial_deposit_panel').is(':visible')){
                 updateVisibility(true);
             }
         }, 60);
@@ -192,7 +192,7 @@ jQuery(function($){
     });
 
     // Type change
-    $('#_kcgpartial_deposit_type').on('change', function(){
+    $('#_wpshpp_partial_deposit_type').on('change', function(){
         updateVisibility(true);
         updateValuePlaceholder();
     });
@@ -207,14 +207,14 @@ jQuery(function($){
 
     // small UX: remove error when user focuses field
     $panel.on('focus', 'input, select', function(){
-        $(this).closest('.form-field').removeClass('kcgpartial-field-error');
-        $(this).closest('.form-field').find('.kcgpartial-error').remove();
+        $(this).closest('.form-field').removeClass('wpshpp-partial-field-error');
+        $(this).closest('.form-field').find('.wpshpp-partial-error').remove();
     });
 
     // ensure visibility when the page first loads and product data panels are initialized
     $(document).ready(function(){
         // If panel is already visible on load, animate
-        if($('#kcgpartial_deposit_panel').is(':visible')){
+        if($('#wpshpp_partial_deposit_panel').is(':visible')){
             updateVisibility(true);
         } else {
             updateVisibility(false);

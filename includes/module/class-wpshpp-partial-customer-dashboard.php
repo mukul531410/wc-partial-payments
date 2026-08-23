@@ -2,10 +2,10 @@
 /**
  * Fired during plugin core functions
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/module
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/module
  */
 
 
@@ -16,9 +16,9 @@
  * This class defines all code necessary to run during the plugin's features.
  *
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/module
- * @author     Kings Crest Global <info@kingscrestglobal.com>
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/module
+ * @author     WP Services Hub <wpserviceshub.cse@gmail.com>
  */
 
 
@@ -32,7 +32,7 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 
-class kcgpartial_customer_dashboard_modify {
+class WPSHPP_partial_customer_dashboard_modify {
 	
 	/**
 	 * The ID of this plugin.
@@ -75,13 +75,13 @@ class kcgpartial_customer_dashboard_modify {
 	
 
 	/**
-	 * KCG Partial Payment enqueue front-end css and script
+	 * WP Partial Payments enqueue front-end css and script
 	 *
      * @since      1.0.0
 	 */
-	public function kcgpartial_frontend_enqueue_styles(){
+	public function wpshpp_partial_frontend_enqueue_styles(){
 		if(is_account_page()) {
-			wp_enqueue_style( 'partial-dashboard', KCGPARTIAL_URL . 'assets/css/partial-dashboard.css', array(), $this->plugin_version, 'all' );	
+			wp_enqueue_style( 'partial-dashboard', WPSHPP_URL . 'assets/css/partial-dashboard.css', array(), $this->plugin_version, 'all' );	
 		}
 	}
 
@@ -89,19 +89,19 @@ class kcgpartial_customer_dashboard_modify {
 
 
 	/**
-	 * KCG Partial Payment load woocommerce template
+	 * WP Partial Payments load woocommerce template
 	 *
      * @since      1.0.0
 	 */
-	public function kcgpartial_load_woocommerce_template( $template, $template_name, $template_path ){
-		// $template_path = KCGPARTIAL_DIR . 'template/';
+	public function wpshpp_partial_load_woocommerce_template( $template, $template_name, $template_path ){
+		// $template_path = WPSHPP_DIR . 'template/';
 
 		
 		// if ( file_exists( $template_path . $template_name ) ) {
 		// 	$template = $template_path . $template_name;
 		// }
 
-		$plugin_template = KCGPARTIAL_DIR . 'templates/' . $template_name;
+		$plugin_template = WPSHPP_DIR . 'templates/' . $template_name;
 	    $theme_template  = locate_template( [
 	        $template_path . $template_name,
 	        $template_name
@@ -122,27 +122,27 @@ class kcgpartial_customer_dashboard_modify {
 	
 
 	/**
-	 * KCG Partial Payment customize customer dashaboard totals.
+	 * WP Partial Payments customize customer dashaboard totals.
 	 *
      * @since      1.0.0
 	 */
-    public function kcgpartial_customize_order_item_totals( $total_rows, $order, $tax_display ){
+    public function wpshpp_partial_customize_order_item_totals( $total_rows, $order, $tax_display ){
 		// $logger = wc_get_logger();
-		// $context = array('source' => 'kcg-customize-order-item-totals');
+		// $context = array('source' => 'wpshpp-customize-order-item-totals');
 	    $parent_order_id = $order->get_parent_id();
 
 	    if($parent_order_id) {
-        	$child_order = $this->kcgpartial_get_partial_orders_by_parent( $parent_order_id );
+        	$child_order = $this->wpshpp_partial_get_partial_orders_by_parent( $parent_order_id );
     		$order = wc_get_order( $parent_order_id );
 	    } else {
-        	$child_order = $this->kcgpartial_get_partial_orders_by_parent( $order->get_id() );
+        	$child_order = $this->wpshpp_partial_get_partial_orders_by_parent( $order->get_id() );
 	    }
 
 		$deposit_amount = 0;
 
 		
 		if(!empty($child_order)) {
-        	$order_total = (float) $order->get_meta( '_kcg_parent_total' );
+        	$order_total = (float) $order->get_meta( '_wpshpp_parent_total' );
 
 			foreach($child_order as $child) {
 				if($child->is_paid()) {
@@ -177,7 +177,7 @@ class kcgpartial_customer_dashboard_modify {
 				if( (float)wc_format_decimal( $order_total ) != (float)wc_format_decimal( $deposit_amount ) ) {
 					$final_deposit = $child_order[0];
 					$instalment_number = count($child_order);
-					$instalment_text = kcgpartial_number_to_ordinal($instalment_number);
+					$instalment_text = wpshpp_partial_number_to_ordinal($instalment_number);
 
 					$total_rows['last-payment-info'] = array(
 						'type'	=> 'last-payment',
@@ -218,11 +218,11 @@ class kcgpartial_customer_dashboard_modify {
 
 
 	/**
-	 * KCG Partial Payment get partial orders by parent id
+	 * WP Partial Payments get partial orders by parent id
 	 *
      * @since      1.0.0
 	 */
-    public function kcgpartial_get_partial_orders_by_parent( $parent_id ){
+    public function wpshpp_partial_get_partial_orders_by_parent( $parent_id ){
 		$partials = wc_get_orders( [
 			'parent'   => $parent_id,
 			'status'   => array('completed', 'processing'),
@@ -240,11 +240,11 @@ class kcgpartial_customer_dashboard_modify {
 	
 
 	/**
-	 * KCG Partial Payment filter customer orders on customer dashboard
+	 * WP Partial Payments filter customer orders on customer dashboard
 	 *
      * @since      1.0.0
 	 */
-	public function kcgpartial_filter_customer_orders( $args ) {
+	public function wpshpp_partial_filter_customer_orders( $args ) {
 		// Only parent orders (exclude child orders)
 		$args['parent'] = 0;
 		
@@ -255,19 +255,19 @@ class kcgpartial_customer_dashboard_modify {
 	
 
 	/**
-	 * KCG Partial Payment filter customer orders actions on customer dashboard
+	 * WP Partial Payments filter customer orders actions on customer dashboard
 	 *
      * @since      1.0.0
 	 */
-	public function kcgpartial_filter_customer_orders_actions( $actions, $order ){
-        $child_order = $this->kcgpartial_get_partial_pending_orders_by_parent( $order->get_id() );
+	public function wpshpp_partial_filter_customer_orders_actions( $actions, $order ){
+        $child_order = $this->wpshpp_partial_get_partial_pending_orders_by_parent( $order->get_id() );
 
 		if(!empty($child_order)) {
 			foreach($child_order as $child) {
 				if ( $child->needs_payment() ) {
 					$actions['instalment_payment'] = [
 						'url'  => esc_url( $child->get_checkout_payment_url() ),
-						'name' => __( 'Pay Now', 'kcg-partial-payment' ),
+						'name' => __( 'Pay Now', 'wc-partial-payments' ),
 					];
 
 					break;
@@ -283,11 +283,11 @@ class kcgpartial_customer_dashboard_modify {
 
 
 	/**
-	 * KCG Partial Payment get partial pending orders by parent id
+	 * WP Partial Payments get partial pending orders by parent id
 	 *
      * @since      1.0.0
 	 */
-    public function kcgpartial_get_partial_pending_orders_by_parent( $parent_id ){
+    public function wpshpp_partial_get_partial_pending_orders_by_parent( $parent_id ){
 		$partials = wc_get_orders( [
 			'parent'   => $parent_id,
 			// 'status'   => array('wc-pending', 'pending'),

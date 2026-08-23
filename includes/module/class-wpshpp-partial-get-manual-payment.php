@@ -1,28 +1,28 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-class KCGPartial_Get_Manual_Payment {
+class WPSHPP_Get_Manual_Payment {
 
     /**
      * Add admin order action
      */
-    public function add_manual_charge_action( $actions ) {
-        $actions['kcg_charge_next_installment'] = __( 'Charge Manually (Stripe)', 'kcg' );
+    public function wpshpp_add_manual_charge_action( $actions ) {
+        $actions['wpshpp_charge_next_installment'] = __( 'Charge Manually (Stripe)', 'wc-partial-payments' );
         return $actions;
     }
 
     /**
      * Handle admin action
      */
-    public function handle_manual_charge( $parent_order ) {
+    public function wpshpp_handle_manual_charge( $parent_order ) {
 
-        if ( $parent_order->get_meta( '_kcg_payment_role' ) !== 'parent' ) {
+        if ( $parent_order->get_meta( '_wpshpp_payment_role' ) !== 'parent' ) {
             $parent_order->add_order_note( 'Not a parent order.' );
             return;
         }
 
         // Use the Stripe handler
-        $stripe = new KCGPartial_Stripe();
+        $stripe = new WPSHPP_partial_stripe();
         $stripe->charge_next_child_order( $parent_order );
     }
 }
@@ -30,11 +30,11 @@ class KCGPartial_Get_Manual_Payment {
 /**
  * Stripe handler for child orders
  */
-class KCGPartial_Stripe {
+class WPSHPP_partial_stripe {
 
     public function charge_next_child_order( WC_Order $parent_order ) {
 
-        $child_ids = (array) $parent_order->get_meta( '_kcg_child_order_ids' );
+        $child_ids = (array) $parent_order->get_meta( '_wpshpp_child_order_ids' );
 
         if ( empty( $child_ids ) ) {
             $parent_order->add_order_note( 'No child orders found.' );
@@ -70,7 +70,7 @@ class KCGPartial_Stripe {
         $amount   = $child->get_total();
         $currency = strtolower( $child->get_currency() );
 
-        $child_ids = (array) $parent->get_meta('_kcg_child_order_ids');
+        $child_ids = (array) $parent->get_meta('_wpshpp_child_order_ids');
         $customer_id = null;
 
         foreach ( $child_ids as $child_id ) {
@@ -87,7 +87,7 @@ class KCGPartial_Stripe {
         }
 
         $parent_order = $parent->get_order_number();
-        $installment_index = (int) $child->get_meta('_kcg_installment_index', true);
+        $installment_index = (int) $child->get_meta('_wpshpp_installment_index', true);
         $description = get_bloginfo('name') . ' - Order ' . $parent_order;
         if ($installment_index > 0) {
             $description .= '-' . $installment_index . ' (Manual)';
@@ -137,13 +137,13 @@ class KCGPartial_Stripe {
                 $parent->add_order_note(
                     sprintf(
                         'Installment #%d charged (%s) manually.',
-                        $child->get_meta( '_kcg_installment_index' ),
+                        $child->get_meta( '_wpshpp_installment_index' ),
                         wc_price( $amount )
                     )
                 );
 
                 // ===== Check if all child orders are completed =====
-                $child_ids = (array) $parent->get_meta( '_kcg_child_order_ids' );
+                $child_ids = (array) $parent->get_meta( '_wpshpp_child_order_ids' );
                 $all_completed = true;
 
                 foreach ( $child_ids as $child_id ) {

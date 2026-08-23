@@ -2,10 +2,10 @@
 /**
  * Fired during plugin core functions
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes
  */
 
 /**
@@ -14,9 +14,9 @@
  * This class defines all code necessary to run during the plugin's features.
  *
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes
- * @author     Kings Crest Global <info@kingscrestglobal.com>
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes
+ * @author     WP Services Hub <wpserviceshub.cse@gmail.com>
  */
 
 // If this file is called directly, abort.
@@ -24,7 +24,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-class kcgpartial_loader {
+class WPSHPP_partial_loader {
 
 	/**
 	 * The array of actions registered with WordPress.

@@ -39,11 +39,11 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
 			foreach ( $customer_orders->orders as $customer_order ) {
 				$order      = wc_get_order( $customer_order ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 				$item_count = $order->get_item_count() - $order->get_item_count_refunded();
-				$child_ids = (array) $order->get_meta( '_kcg_child_order_ids' );
-				$total_children = (int) $order->get_meta( '_kcg_total_children' );
+				$child_ids = (array) $order->get_meta( '_wpshpp_child_order_ids' );
+				$total_children = (int) $order->get_meta( '_wpshpp_total_children' );
 				if($total_children > 0) {
-					$last_payment = kcgpartial_get_last_completed_child_order( $order->get_id() );
-					$instalments = kcgpartial_get_total_completed_child_order( $order->get_id() );
+					$last_payment = wpshpp_partial_get_last_completed_child_order( $order->get_id() );
+					$instalments = wpshpp_partial_get_total_completed_child_order( $order->get_id() );
 				}
 				?>
 				<tr class="woocommerce-orders-table__row woocommerce-orders-table__row--status-<?php echo esc_attr( $order->get_status() ); ?> order">
@@ -75,7 +75,7 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
 									if( $total_children == $instalments ) {
 										$inst_text = 'Final';
 									} else {
-										$inst_text = kcgpartial_number_to_ordinal( $instalments );
+										$inst_text = wpshpp_partial_number_to_ordinal( $instalments );
 									}
 								}
 

@@ -15,9 +15,9 @@
  * This file may be updated more in future version of the Boilerplate; however, this is the
  * general skeleton and outline for how the file should work.
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
+ * @package    wc-partial-payments
  */
 
 // If this file is called directly, abort.

@@ -31,7 +31,7 @@ $order_items        = $order->get_items( apply_filters( 'woocommerce_purchase_or
 $show_purchase_note = $order->has_status( apply_filters( 'woocommerce_purchase_note_order_statuses', array( 'completed', 'processing' ) ) );
 $downloads          = $order->get_downloadable_items();
 
-// var_dump($order->get_meta('_kcg_has_payment_plan'));
+// var_dump($order->get_meta('_wpshpp_has_payment_plan'));
 
 // We make sure the order belongs to the user. This will also be true if the user is a guest, and the order belongs to a guest (userID === 0).
 $show_customer_details = $order->get_user_id() === get_current_user_id();

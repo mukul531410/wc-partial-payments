@@ -2,10 +2,10 @@
 /**
  * Fired during plugin core functions
  *
- * @link       https://kingscrestglobal.com/
+ * @link       https://wpserviceshub.com/
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/emails
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/emails
  */
 /**
  * Fired during plugin run.
@@ -13,9 +13,9 @@
  * This class defines all code necessary to run during the plugin's features.
  *
  * @since      1.0.0
- * @package    kcg-partial-payment
- * @subpackage kcg-partial-payment/includes/emails
- * @author     Kings Crest Global <info@kingscrestglobal.com>
+ * @package    wc-partial-payments
+ * @subpackage wc-partial-payments/includes/emails
+ * @author     WP Services Hub <wpserviceshub.cse@gmail.com>
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -33,7 +33,7 @@ class WC_Deposit_Email extends WC_Email {
         $this->description = 'This email is sent when deposit a order for partial payment.';
         
         // Template base path - ADD THIS LINE
-        $this->template_base = KCGPARTIAL_DIR . 'includes/emails/templates/';
+        $this->template_base = WPSHPP_DIR . 'includes/emails/templates/';
         
         // Email template path
         $this->template_html  = 'wc-deposit-email.php';
@@ -50,7 +50,7 @@ class WC_Deposit_Email extends WC_Email {
         parent::__construct();
         
         // Triggers
-        // add_action('kcgpartial_send_deposit_email_notification', [$this, 'trigger'], 10, 2);
+        // add_action('wpshpp_partial_send_deposit_email_notification', [$this, 'trigger'], 10, 2);
     }
     
     // Trigger email

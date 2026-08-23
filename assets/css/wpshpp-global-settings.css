@@ -1,5 +1,5 @@
 /* GLOBAL SETTINGS */
-.kcg-partial-payment-container {
+.wc-partial-payments-container {
     position: relative;
     background: #ffffff;
     border-radius: 4px;
@@ -9,10 +9,10 @@
     border-color: #ccd0d4;
     margin: 20px 20px 20px 0;
 }
-.kcg-partial-plan-create-form-wrapper {
+.wpshpp-partial-plan-create-form-wrapper {
     position: relative;
 }
-.kcg-partial-payment-global-settings {
+.wc-partial-payments-global-settings {
     position: relative;
 }
 .loader::after {
@@ -40,34 +40,34 @@
     font-weight: 500;
     color: #000000;
 }
-.kcg-partial-payment-additional-fields {
+.wpshpp-partial-payments-additional-fields {
     margin-top: 20px;
 }
-.kcg-partial-payment-field {
+.wc-partial-payments-field {
     position: relative;
     display: grid;
     grid-template-columns: 250px 1fr;
     grid-column-gap: 30px;
 }
-.kcg-partial-payment-field:not(:first-child) {
+.wc-partial-payments-field:not(:first-child) {
     margin-top: 20px;
 }
-.kcg-partial-payment-field > label {
+.wc-partial-payments-field > label {
     font-size: 14px;
     font-weight: 500;
 }
-.kcg-partial-payment-field input:not([type="checkbox"]), 
-.kcg-partial-payment-field input:not([type="radio"]),
-.kcg-partial-payment-field select {
+.wc-partial-payments-field input:not([type="checkbox"]), 
+.wc-partial-payments-field input:not([type="radio"]),
+.wc-partial-payments-field select {
     max-width: 400px;
     width: 100%;
     padding: 5px;
     border-color: #8c8f94;
 }
-.kcg-partial-payment-field-submission {
+.wc-partial-payments-field-submission {
     margin-top: 20px;
 }
-.kcg-partial-deposit-global-save {
+.wpshpp-partial-deposit-global-save {
     min-width: 120px;
     padding: 10px;
     font-size: 16px;
@@ -75,76 +75,76 @@
     border: 1px solid #cdcdcd;
     cursor: pointer;
 }
-.kcg-partial-error {
+.wpshpp-partial-error {
     grid-column-start: 2;
     grid-column-end: 3;
     color: #f00;
 }
 
 /* Instalment fields style */
-.kcg-partial-payment-plan-schedule-wrap {
+.wc-partial-payments-plan-schedule-wrap {
     border: 1px solid #e1e1e1;
     border-radius: 4px;
     padding: 20px;
     margin-top: 30px;
 }
-.kcg-partial-instalment-row {
+.wpshpp-partial-instalment-row {
     display: grid;
     grid-template-columns: 40% 40% 20%;
     grid-gap: 10px;
     justify-content: space-between;
     align-items: center;
 }
-.kcg-partial-instalment-row:not(:first-child) {
+.wpshpp-partial-instalment-row:not(:first-child) {
     margin-top: 20px;
 }
-.kcg-partial-instalment-row .kcg-partial-payment-field {
+.wpshpp-partial-instalment-row .wc-partial-payments-field {
     grid-template-columns: auto 1fr;
     align-items: center;
 }
-.kcg-partial-instalment-row .kcg-partial-payment-field:not(:first-child) {
+.wpshpp-partial-instalment-row .wc-partial-payments-field:not(:first-child) {
     margin-top: 0;
 }
-.kcg-partial-instalment-row .kcg-partial-payment-field input:not([type="checkbox"]), 
-.kcg-partial-instalment-row .kcg-partial-payment-field input:not([type="radio"]), 
-.kcg-partial-instalment-row .kcg-partial-payment-field select {
+.wpshpp-partial-instalment-row .wc-partial-payments-field input:not([type="checkbox"]), 
+.wpshpp-partial-instalment-row .wc-partial-payments-field input:not([type="radio"]), 
+.wpshpp-partial-instalment-row .wc-partial-payments-field select {
     max-width: 100%;
 }
-.kcg-partial-plan-datepicker-wrap {
+.wpshpp-partial-plan-datepicker-wrap {
     position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     gap: 10px;
 }
-.kcg-partial-clear-date {
+.wpshpp-partial-clear-date {
     padding: 10px;
     font-size: 12px;
     font-weight: 500;
     border: 1px solid #8c8f94;
     border-radius: 4px;
 }
-.kcg-partial-payment-field-submission .kcg-partial-plan-save {
+.wc-partial-payments-field-submission .wpshpp-partial-plan-save {
     display: flex;
     flex-flow: wrap;
     align-items: center;
     gap: 5px;
 }
-.kcg-partial-instalment-percentage {
+.wpshpp-partial-instalment-percentage {
     font-size: 16px;
     font-weight: 600;
     border-top: 1px solid #e1e1e1;
     padding-top: 20px;
     margin-top: 20px;
 }
-.kcg-partial-instalment-percentage .kcg-partial-error {
+.wpshpp-partial-instalment-percentage .wpshpp-partial-error {
     font-weight: 400;
 }
 
 
 
 /* POPUP STYLE PLAN EDITOR */
-.kcg-partial-payment-editplan-popup-wrapper {
+.wc-partial-payments-editplan-popup-wrapper {
     position: fixed;
     top: 0;
     left: 0;
@@ -156,10 +156,10 @@
     background-color: rgba(255, 255, 255, 0.6);
     z-index: 9999;
 }
-.kcg-partial-payment-editplan-popup-wrapper.popup-open {
+.wc-partial-payments-editplan-popup-wrapper.popup-open {
     display: flex;
 }
-.kcg-partial-popup-content {
+.wpshpp-partial-popup-content {
     max-width: 960px;
     width: 100%;
     padding: 20px;
@@ -168,7 +168,7 @@
     background-color: #ffffff;
     margin: 20px;
 }
-.kcg-partial-popup-content .close-modal {
+.wpshpp-partial-popup-content .close-modal {
     display: flex;
     flex-flow: wrap;
     width: 20px;
@@ -183,13 +183,13 @@
 
 
 /* SWITCH BUTTON STYLE */
-.kcg-partial-switch-checkbox {
+.wpshpp-partial-switch-checkbox {
     position: relative;
     display: inline-block;
     width: 60px;
     height: 34px;
 }
-.kcg-partial-switch-checkbox input { 
+.wpshpp-partial-switch-checkbox input { 
     opacity: 0;
     width: 0;
     height: 0;
@@ -218,13 +218,13 @@
     transition: .4s;
     border-radius: 50%;
 }
-.kcg-partial-switch-checkbox input:checked + .switch-slider {
+.wpshpp-partial-switch-checkbox input:checked + .switch-slider {
     background-color: #2196F3;
 }
-.kcg-partial-switch-checkbox input:focus + .switch-slider {
+.wpshpp-partial-switch-checkbox input:focus + .switch-slider {
     box-shadow: 0 0 1px #2196F3;
 }
-.kcg-partial-switch-checkbox input:checked + .switch-slider:before {
+.wpshpp-partial-switch-checkbox input:checked + .switch-slider:before {
     -webkit-transform: translateX(26px);
     -ms-transform: translateX(26px);
     transform: translateX(26px);
@@ -232,10 +232,10 @@
 
 
 /* Reminder Configuration Style */
-.kcg-partial-reminder-settings-wrapper {
+.wpshpp-partial-reminder-settings-wrapper {
     margin-top: 50px;
 }
-.kcg-partial-reminder-configuration-save {
+.wpshpp-partial-reminder-configuration-save {
     min-width: 120px;
     padding: 10px;
     font-size: 16px;
